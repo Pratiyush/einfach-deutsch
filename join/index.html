@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn German together · Einfach Deutsch</title>
+<meta name="description" content="A friend invited you to Einfach Deutsch: one German word on your lock screen, every time you wake your phone.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<style>
+  :root { --ink:#15151A; --muted:#5B6170; --bg:#FFFFFF; --card:#F3F4F6; --yellow:#FFCE1F; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#F4F4F6; --muted:#A9AEBB; --bg:#15151A; --card:#24252C; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:26rem; margin:0 auto; padding:3rem 1.25rem 2rem; }
+  h1 { font-size:1.75rem; line-height:1.2; margin:0 0 .5rem; }
+  p { margin:0 0 1rem; } .muted { color:var(--muted); font-size:.95rem; }
+  .code { background:var(--card); border-radius:16px; padding:1rem; margin:1.5rem 0; text-align:center; }
+  .code b { display:block; font-size:2rem; letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+  a.button, button { display:block; width:100%; min-height:56px; margin:0 0 .75rem; padding:.9rem 1rem; border-radius:14px; border:2px solid #15151A;
+    font:inherit; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; background:var(--yellow); color:#15151A; }
+  button.plain { background:transparent; color:var(--ink); border-color:currentColor; }
+  a.button:focus-visible, button:focus-visible { outline:3px solid #1F4FD8; outline-offset:3px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Learn German together</h1>
+  <p id="lead">A friend invited you to Einfach Deutsch: one German word on your lock screen, every time you wake your phone.</p>
+  <div class="code" id="box" hidden><span class="muted">Your friend's code</span><b id="code"></b></div>
+  <a class="button" id="open" href="https://play.google.com/store/apps/details?id=com.pratiyush.einfachdeutsch">Open Einfach Deutsch</a>
+  <button class="plain" id="copy" type="button" hidden>Copy the code</button>
+  <p class="muted" id="note"></p>
+  <noscript><p class="muted">Open the app, then Ranks → Friends &amp; Family → Add people, and type the code from your friend's message.</p></noscript>
+</main>
+<script>
+  // Nothing is sent anywhere: the code stays in this page and goes to the app or to Google Play when you tap.
+  var PKG = 'com.pratiyush.einfachdeutsch', ALPHABET = /^[A-HJKMNP-Z2-9]{8}$/;
+  var raw = new URLSearchParams(location.search).get('invite') || '';
+  var code = raw.toUpperCase().replace(/[\s-]/g, '');
+  var $ = function (id) { return document.getElementById(id); };
+  var play = 'https://play.google.com/store/apps/details?id=' + PKG;
+  if (ALPHABET.test(code)) {
+    play += '&referrer=' + encodeURIComponent('invite=' + code);
+    $('code').textContent = code.slice(0, 4) + '-' + code.slice(4);
+    $('box').hidden = false; $('copy').hidden = false;
+    $('copy').onclick = function () {
+      var done = function () { $('copy').textContent = 'Copied'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { getSelection().selectAllChildren($('code')); });
+      else getSelection().selectAllChildren($('code'));
+    };
+  } else { code = ''; if (raw) $('note').textContent = 'This link has no valid code. Ask your friend to send it again.'; }
+  var ua = navigator.userAgent;
+  if (/Android/i.test(ua)) {
+    // Opens the app with the code filled in; without the app, Google Play with the same code for its first start.
+    $('open').href = 'intent://join' + (code ? '?invite=' + code : '') + '#Intent;scheme=einfachdeutsch;package=' + PKG +
+      ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+    if (code) $('note').textContent = 'The app opens with the code filled in. Tap Add, and you are friends.';
+  } else if (/iPhone|iPad|iPod/i.test(ua)) {
+    $('open').hidden = true; $('note').textContent = 'The app is on Android for now. An iPhone version is on its way.';
+  } else { $('open').href = play; $('open').textContent = 'See it on Google Play'; $('note').textContent = 'Open this link on your Android phone to join your friend.'; }
+</script>
+</body>
+</html>
